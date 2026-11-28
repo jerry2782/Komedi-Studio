@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Komedi Studio AI (9:16) — Studio Produksi Konten Lucu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#09090b',
+              panel: '#121216',
+              card: '#18181f',
+              border: '#272732',
+              accent: '#8b5cf6',
+              accentHover: '#7c3aed',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar untuk studio look */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272732;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    .aspect-9-16 {
+      aspect-ratio: 9 / 16;
+    }
+    .glass-header {
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-violet-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="glass-header sticky top-0 z-40 border-b border-studio-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-amber-500 flex items-center justify-center shadow-lg shadow-violet-600/20">
+          <i class="fa-solid fa-clapperboard text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">Komedi Studio AI</h1>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">9:16 PRO</span>
+          </div>
+          <p class="text-xs text-zinc-400 hidden sm:block">Pipeline DNA Karakter, Skit Komedi & Visual Storyboard Vertikal</p>
+        </div>
+      </div>
+
+      <!-- API Key & Quick Preset Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="loadPresetEnzoYuna()" class="text-xs font-medium px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition flex items-center gap-1.5" title="Muat contoh karakter Enzo & Yuna beserta lokasi Teras Rumah">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Muat Preset Enzo & Yuna</span>
+        </button>
+        <button onclick="toggleApiKeyModal(true)" id="btn-api-status" class="text-xs font-medium px-3 py-2 rounded-xl bg-studio-card hover:bg-zinc-800 text-zinc-300 border border-studio-border transition flex items-center gap-1.5">
+          <span id="api-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="hidden sm:inline">API Gemini</span>
+          <i class="fa-solid fa-key text-zinc-400"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-Tab Studio Navigation -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto no-scrollbar">
+      <div class="flex space-x-1 sm:space-x-2 border-t border-studio-border/60 py-2 min-w-max">
+        <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-violet-600 text-white shadow-md shadow-violet-600/20">
+          <span class="w-5 h-5 rounded-full bg-white/20 text-[11px] flex items-center justify-center">1</span>
+          <span>DNA Karakter & Lokasi</span>
+        </button>
+        <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-studio-card">
+          <span class="w-5 h-5 rounded-full bg-zinc-800 text-[11px] flex items-center justify-center">2</span>
+          <span>Generator Skit & Keyframe</span>
+        </button>
+        <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-studio-card">
+          <span class="w-5 h-5 rounded-full bg-zinc-800 text-[11px] flex items-center justify-center">3</span>
+          <span>Studio Visual & Ekspor</span>
+        </button>
+        <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-studio-card">
+          <span class="w-5 h-5 rounded-full bg-zinc-800 text-[11px] flex items-center justify-center">4</span>
+          <span>Brankas DNA & Riwayat</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DNA KARAKTER & LOKASI                                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-1" class="tab-panel space-y-6">
+      <!-- Sub-toggle Character vs Environment DNA -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-studio-panel p-4 rounded-2xl border border-studio-border">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Perancang DNA Karakter & Lokasi</h2>
+          <p class="text-xs sm:text-sm text-zinc-400">Kunci identitas wajah, pakaian tetap, dan latar agar konsisten di semua frame 9:16.</p>
+        </div>
+        <div class="inline-flex p-1 rounded-xl bg-studio-bg border border-studio-border self-start sm:self-auto">
+          <button onclick="switchDnaMode('char')" id="dna-mode-char" class="px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white transition">
+            <i class="fa-solid fa-user-astronaut mr-1.5"></i>Character DNA
+          </button>
+          <button onclick="switchDnaMode('loc')" id="dna-mode-loc" class="px-4 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">
+            <i class="fa-solid fa-house-chimney mr-1.5"></i>Environment DNA
+          </button>
+        </div>
+      </div>
+
+      <!-- FORM CHARACTER DNA -->
+      <div id="dna-form-char" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Input Kolom Kiri -->
+        <div class="lg:col-span-6 bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-4">
+          <div class="flex items-center justify-between border-b border-studio-border pb-3">
+            <h3 class="font-bold text-sm text-violet-300 uppercase tracking-wider">Spesifikasi Character DNA</h3>
+            <button onclick="resetCharForm()" class="text-xs text-zinc-400 hover:text-white"><i class="fa-solid fa-rotate-left mr-1"></i>Reset Form</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-zinc-300 mb-1">Nama Karakter *</label>
+              <input id="char-name" type="text" placeholder="Contoh: Bang Enzo" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1">ID / Kode DNA *</label>
+              <input id="char-code" type="text" placeholder="CHAR-01" value="CHAR-01" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm font-mono text-amber-300 focus:outline-none focus:border-violet-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Usia & Ciri Fisik Detail *</label>
+            <textarea id="char-physical" rows="2" placeholder="Contoh: Pria Indonesia 30 tahun, rambut cepak rapi agak berantakan di poni, kumis tipis, alis tebal ekspresif, kulit sawo matang." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Pakaian Tetap / Signature Outfit *</label>
+            <textarea id="char-outfit" rows="2" placeholder="Contoh: Kaos oblong warna abu-abu tua agak pudar, sarung kotak-kotak biru dongker dilipat di pinggang, jam tangan digital hitam." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Gaya Ekspresi Komedi</label>
+            <input id="char-expression" type="text" placeholder="Contoh: Ekspresi deadpan pasrah, mata melotot kaget saat ketahuan istri, senyum cengengesan" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Aturan Kunci Konsistensi (Identity Lock)</label>
+            <input id="char-rules" type="text" value="Wajah, gaya rambut, dan pakaian harus 100% identik di setiap sudut kamera tanpa teks tambahan." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-zinc-300 focus:outline-none focus:border-violet-500" />
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <button onclick="enrichCharacterDNA()" id="btn-enrich-char" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-violet-600/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-sparkles"></i>
+              <span>Perkaya Prompt DNA Profesional</span>
+            </button>
+            <button onclick="saveCharacterDNA()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Simpan DNA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Output Kolom Kanan -->
+        <div class="lg:col-span-6 bg-studio-panel p-5 rounded-2xl border border-studio-border flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-studio-border pb-3">
+              <h3 class="font-bold text-sm text-emerald-400 uppercase tracking-wider">Master Character DNA Sheet</h3>
+              <button onclick="copyTextById('char-master-prompt')" class="text-xs px-3 py-1.5 rounded-lg bg-studio-card hover:bg-zinc-700 text-white border border-studio-border transition flex items-center gap-1.5">
+                <i class="fa-regular fa-copy"></i>
+                <span>Copy Prompt</span>
+              </button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="char-loading" class="hidden py-10 text-center space-y-3">
+              <div class="inline-block w-8 h-8 border-4 border-violet-500 border-t-transparent rounded-full animate-spin"></div>
+              <p class="text-sm text-violet-300 font-medium">Meracik Master Character DNA Sheet berbahasa Inggris...</p>
+            </div>
+
+            <div id="char-output-area" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Master Prompt (English — Siap untuk Nano Banana Pro / Google Flow)</label>
+                <textarea id="char-master-prompt" rows="7" placeholder="Klik 'Perkaya Prompt DNA Profesional' untuk menghasilkan master prompt multi-view character sheet yang sangat detail..." class="w-full p-3.5 rounded-xl bg-studio-bg border border-studio-border font-mono text-xs leading-relaxed text-emerald-300 focus:outline-none focus:border-emerald-500"></textarea>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-studio-bg/80 border border-studio-border">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 block mb-1">Ringkasan Identitas (Bahasa Indonesia)</span>
+                <p id="char-summary-id" class="text-xs text-zinc-300 leading-relaxed">Belum ada ringkasan AI. Isi form di samping lalu klik tombol perkaya prompt.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daftar Karakter Tersimpan Mini -->
+          <div class="pt-3 border-t border-studio-border">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-zinc-400">Karakter Tersimpan (<span id="char-count-badge">0</span>)</span>
+              <button onclick="switchTab(4)" class="text-xs text-violet-400 hover:underline">Kelola Semua &rarr;</button>
+            </div>
+            <div id="mini-char-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM ENVIRONMENT DNA -->
+      <div id="dna-form-loc" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-4">
+          <div class="flex items-center justify-between border-b border-studio-border pb-3">
+            <h3 class="font-bold text-sm text-amber-300 uppercase tracking-wider">Spesifikasi Environment DNA</h3>
+            <button onclick="resetLocForm()" class="text-xs text-zinc-400 hover:text-white"><i class="fa-solid fa-rotate-left mr-1"></i>Reset Form</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-zinc-300 mb-1">Nama Lokasi *</label>
+              <input id="loc-name" type="text" placeholder="Contoh: Teras Rumah Subsidi" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-1">Kode Lokasi *</label>
+              <input id="loc-code" type="text" placeholder="LOC-01" value="LOC-01" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Deskripsi Latar & Properti Detail *</label>
+            <textarea id="loc-desc" rows="3" placeholder="Contoh: Teras rumah Indonesia minimalis, kursi plastik hijau, meja kayu kecil berisi gelas kopi hitam dan toples kerupuk, motor matic terparkir di samping, tanaman hias dalam pot." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-amber-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1">Pencahayaan & Suasana</label>
+            <input id="loc-lighting" type="text" placeholder="Contoh: Cahaya pagi hangat natural matahari tropis, bayangan lembut, nuansa komedi situasi rumahan realistis" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <button onclick="enrichEnvironmentDNA()" id="btn-enrich-loc" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold text-sm shadow-lg shadow-amber-600/20 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-sparkles"></i>
+              <span>Perkaya Prompt Lokasi Profesional</span>
+            </button>
+            <button onclick="saveEnvironmentDNA()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Simpan Lokasi</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-studio-panel p-5 rounded-2xl border border-studio-border flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-studio-border pb-3">
+              <h3 class="font-bold text-sm text-emerald-400 uppercase tracking-wider">Master Environment DNA Sheet</h3>
+              <button onclick="copyTextById('loc-master-prompt')" class="text-xs px-3 py-1.5 rounded-lg bg-studio-card hover:bg-zinc-700 text-white border border-studio-border transition flex items-center gap-1.5">
+                <i class="fa-regular fa-copy"></i>
+                <span>Copy Prompt</span>
+              </button>
+            </div>
+
+            <div id="loc-loading" class="hidden py-10 text-center space-y-3">
+              <div class="inline-block w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+              <p class="text-sm text-amber-300 font-medium">Menyusun Environment DNA 9:16 tanpa karakter...</p>
+            </div>
+
+            <div id="loc-output-area" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Master Environment Prompt (English — Empty Set Reference)</label>
+                <textarea id="loc-master-prompt" rows="7" placeholder="Klik 'Perkaya Prompt Lokasi Profesional' untuk menghasilkan prompt latar kosong yang detail dan konsisten..." class="w-full p-3.5 rounded-xl bg-studio-bg border border-studio-border font-mono text-xs leading-relaxed text-amber-200 focus:outline-none focus:border-amber-500"></textarea>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-studio-bg/80 border border-studio-border">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 block mb-1">Ringkasan Latar (Bahasa Indonesia)</span>
+                <p id="loc-summary-id" class="text-xs text-zinc-300 leading-relaxed">Belum ada ringkasan lokasi.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-studio-border">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-zinc-400">Lokasi Tersimpan (<span id="loc-count-badge">0</span>)</span>
+              <button onclick="switchTab(4)" class="text-xs text-amber-400 hover:underline">Kelola Semua &rarr;</button>
+            </div>
+            <div id="mini-loc-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: GENERATOR SKIT & KEYFRAME PROMPT                               -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-2" class="tab-panel hidden space-y-6">
+      <div class="bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-studio-border pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">2. Generator Skit Komedi & Keyframe Prompt (9:16)</h2>
+            <p class="text-xs sm:text-sm text-zinc-400">Otomatis menyuntikkan DNA Karakter & Lokasi terpilih ke dalam setiap adegan berkesinambungan.</p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 self-start">Kontinuitas Frame A &rarr; B &rarr; C</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Pemilihan DNA Karakter & Lokasi -->
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-2">Pilih Pemeran (Bisa pilih &gt;1 Karakter DNA) *</label>
+              <div id="skit-char-selector" class="space-y-2 max-h-44 overflow-y-auto p-2.5 rounded-xl bg-studio-bg border border-studio-border">
+                <!-- Diisi dinamis oleh JS -->
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Pilih Lokasi DNA *</label>
+              <select id="skit-loc-selector" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500">
+                <!-- Diisi dinamis oleh JS -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Premis & Parameter Komedi -->
+          <div class="lg:col-span-7 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Premis / Ide Cerita Lucu *</label>
+              <textarea id="skit-premise" rows="3" placeholder="Contoh: Bang Enzo mencoba menyembunyikan struk belanja aksesoris motor di balik toples kerupuk, tapi Yuna memakai rumus matematika ala detektif untuk membongkar sisa uang jajan." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Gaya Komedi</label>
+                <select id="skit-style" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500">
+                  <option value="Plot Twist Rumah Tangga">Plot Twist Rumah Tangga</option>
+                  <option value="Deadpan (Datar Tapi Ngena)">Deadpan (Datar Tapi Ngena)</option>
+                  <option value="Slapstick Ekspresif">Slapstick Ekspresif</option>
+                  <option value="Parodi Aksi / Sinematik">Parodi Aksi / Sinematik</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Jumlah Adegan / Keyframe</label>
+                <select id="skit-frames-count" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500">
+                  <option value="3">3 Keyframe (Setup &rarr; Eskalasi &rarr; Punchline)</option>
+                  <option value="4" selected>4 Keyframe (Setup &rarr; Eskalasi &rarr; Klimaks &rarr; Punchline)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-wrap gap-3">
+              <button onclick="generateSkitProduction()" id="btn-generate-skit" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-amber-600 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-violet-600/25 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-clapperboard"></i>
+                <span>Generate Master Prompt Produksi</span>
+              </button>
+              <button onclick="copyAllSkitPrompts()" id="btn-copy-all-skit" class="hidden py-3.5 px-4 rounded-xl bg-studio-card hover:bg-zinc-700 text-white font-semibold text-sm border border-studio-border transition flex items-center gap-2">
+                <i class="fa-regular fa-copy"></i>
+                <span>Salin Semua</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Indicator Skit -->
+      <div id="skit-loading" class="hidden bg-studio-panel p-10 rounded-2xl border border-studio-border text-center space-y-3">
+        <div class="inline-block w-10 h-10 border-4 border-violet-500 border-t-amber-400 rounded-full animate-spin"></div>
+        <h3 class="text-base font-bold text-white">Menyusun Naskah Komedi, Image Keyframe & Video Motion Prompt...</h3>
+        <p class="text-xs text-zinc-400 max-w-md mx-auto">AI sedang menyuntikkan detail Character DNA & Environment DNA agar konsisten dari Frame A hingga Punchline.</p>
+      </div>
+
+      <!-- Hasil Produksi Skit per Adegan -->
+      <div id="skit-results-container" class="space-y-5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: STUDIO VISUAL & EKSPOR KONTEN                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-3" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Panel Kontrol Render Visual 9:16 -->
+        <div class="lg:col-span-5 bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-4 h-fit">
+          <div class="border-b border-studio-border pb-3">
+            <h2 class="text-lg font-bold text-white">3. Studio Visual 9:16 & Paket Rilis</h2>
+            <p class="text-xs text-zinc-400">Render langsung preview visual vertikal 9:16 dan buat paket caption siap posting.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Pilih Adegan dari Tab 2 (Opsional)</label>
+            <select id="visual-scene-picker" onchange="selectSceneForVisual(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white focus:outline-none focus:border-violet-500">
+              <option value="">-- Pilih adegan hasil Tab 2 atau tulis manual --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Label Frame</label>
+              <input id="visual-frame-label" type="text" value="Frame A - Setup" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-amber-300 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Dialog / Subtitle Bawah</label>
+              <input id="visual-dialog-text" type="text" placeholder="Teks dialog lucu..." class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Image Keyframe Prompt (9:16 English) *</label>
+            <textarea id="visual-prompt-input" rows="6" placeholder="Tempel Image Keyframe Prompt dari Tab 2 atau klik tombol 'Kirim ke Preview Visual' pada adegan di Tab 2..." class="w-full p-3.5 rounded-xl bg-studio-bg border border-studio-border font-mono text-xs leading-relaxed text-emerald-300 focus:outline-none focus:border-violet-500"></textarea>
+          </div>
+
+          <button onclick="generateVisual916()" id="btn-render-visual" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-image"></i>
+            <span>Generate Preview Visual 9:16</span>
+          </button>
+
+          <div id="visual-loading" class="hidden p-4 rounded-xl bg-studio-bg border border-emerald-500/30 text-center space-y-2">
+            <div class="inline-block w-7 h-7 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-xs text-emerald-300 font-medium">Merender gambar vertikal 9:16 dengan AI...</p>
+          </div>
+        </div>
+
+        <!-- Galeri Storyboard & Paket Rilis TikTok/Reels -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Galeri Storyboard -->
+          <div class="bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-studio-border pb-3">
+              <div>
+                <h3 class="font-bold text-base text-white">Galeri Storyboard Vertikal (9:16)</h3>
+                <p class="text-xs text-zinc-400">Preview adegan berurutan siap unduh untuk bahan video AI / CapCut.</p>
+              </div>
+              <button onclick="clearStoryboardGallery()" class="text-xs text-zinc-400 hover:text-red-400 transition">
+                <i class="fa-solid fa-trash-can mr-1"></i>Bersihkan Galeri
+              </button>
+            </div>
+
+            <div id="storyboard-gallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <!-- Kartu Storyboard dirender di sini -->
+            </div>
+          </div>
+
+          <!-- Generator Caption TikTok/Reels + Suno Music Prompt -->
+          <div class="bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-studio-border pb-3">
+              <div>
+                <h3 class="font-bold text-base text-white">Paket Rilis: Hook, Caption & Musik Suno</h3>
+                <p class="text-xs text-zinc-400">Lengkapi produksi dengan hook viral TikTok/Reels, hashtag, dan prompt BGM komedi.</p>
+              </div>
+              <button onclick="generateReleasePackage()" id="btn-release-pkg" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition flex items-center gap-2 self-start sm:self-auto">
+                <i class="fa-solid fa-rocket"></i>
+                <span>Buat Caption & Hook TikTok/Reels + Prompt Musik Suno</span>
+              </button>
+            </div>
+
+            <div id="release-loading" class="hidden py-6 text-center space-y-2">
+              <div class="inline-block w-7 h-7 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+              <p class="text-xs text-amber-300">Menyusun hook viral, caption FYP & prompt musik komedi Suno...</p>
+            </div>
+
+            <div id="release-output" class="hidden space-y-4">
+              <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-400 uppercase">Hook 3 Detik Pertama & Caption TikTok/Reels</span>
+                  <button onclick="copyTextById('release-caption-text')" class="text-xs text-zinc-300 hover:text-white"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+                </div>
+                <textarea id="release-caption-text" rows="5" class="w-full bg-transparent text-xs text-zinc-200 leading-relaxed focus:outline-none"></textarea>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-violet-400 uppercase">Prompt Musik Latar (Suno AI — Comedy BGM)</span>
+                  <button onclick="copyTextById('release-suno-text')" class="text-xs text-zinc-300 hover:text-white"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+                </div>
+                <textarea id="release-suno-text" rows="3" class="w-full bg-transparent font-mono text-xs text-violet-300 leading-relaxed focus:outline-none"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: BRANKAS DNA & RIWAYAT                                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-4" class="tab-panel hidden space-y-6">
+      <div class="bg-studio-panel p-5 rounded-2xl border border-studio-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Brankas DNA Karakter, Lokasi & Proyek</h2>
+          <p class="text-xs sm:text-sm text-zinc-400">Semua DNA tersimpan lokal di browser Anda agar bisa dipakai ulang lintas episode.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="loadPresetEnzoYuna()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+            + Tambah Preset Enzo & Yuna
+          </button>
+          <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-studio-card hover:bg-zinc-700 text-zinc-200 border border-studio-border text-xs font-semibold transition">
+            <i class="fa-solid fa-download mr-1"></i>Ekspor JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Daftar Character DNA -->
+        <div class="bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-4">
+          <h3 class="font-bold text-sm text-violet-300 uppercase tracking-wider border-b border-studio-border pb-3">Daftar Character DNA</h3>
+          <div id="vault-char-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Daftar Environment DNA -->
+        <div class="bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-4">
+          <h3 class="font-bold text-sm text-amber-300 uppercase tracking-wider border-b border-studio-border pb-3">Daftar Environment DNA</h3>
+          <div id="vault-loc-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Pengaturan GEMINI_API Key -->
+  <div id="api-key-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white flex items-center gap-2">
+          <i class="fa-solid fa-key text-amber-400"></i>
+          <span>Konfigurasi GEMINI_API Key</span>
+        </h3>
+        <button onclick="toggleApiKeyModal(false)" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        Aplikasi ini terhubung langsung ke Google Gemini API untuk penulisan naskah komedi, pengayaan DNA, dan generasi visual 9:16. Masukkan API Key Gemini Anda jika belum terpasang secara otomatis di environment.
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-zinc-300 mb-1">Gemini API Key</label>
+        <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-sm text-white font-mono focus:outline-none focus:border-violet-500" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="toggleApiKeyModal(false)" class="px-4 py-2 rounded-xl bg-studio-card text-zinc-300 text-xs font-semibold">Tutup</button>
+        <button onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold">Simpan Kunci</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // Inisialisasi State Aplikasi & LocalStorage Keys
+    const STORAGE_KEYS = {
+      CHARS: 'komedi_studio_chars_v1',
+      LOCS: 'komedi_studio_locs_v1',
+      STORYBOARD: 'komedi_studio_storyboard_v1',
+      API_KEY: 'komedi_studio_gemini_key_v1'
+    };
+
+    // Environment variable fallback (jika disuntikkan oleh platform)
+    const ENV_GEMINI_API_KEY = typeof GEMINI_API_KEY !== 'undefined' ? GEMINI_API_KEY : '';
+
+    let state = {
+      characters: [],
+      locations: [],
+      generatedScenes: [],
+      storyboard: []
+    };
+
+    // =========================================================================
+    // 1. INISIALISASI & UTILITIES
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      // Jika masih kosong pertama kali, otomatis isi preset Enzo & Yuna agar siap langsung dipakai
+      if (state.characters.length === 0 && state.locations.length === 0) {
+        loadPresetEnzoYuna(true);
+      } else {
+        renderAllLists();
+      }
+      updateApiStatusIndicator();
+    });
+
+    function getApiKey() {
+      const saved = localStorage.getItem(STORAGE_KEYS.API_KEY);
+      return (saved && saved.trim()) ? saved.trim() : ENV_GEMINI_API_KEY;
+    }
+
+    function updateApiStatusIndicator() {
+      const dot = document.getElementById('api-dot');
+      const key = getApiKey();
+      if (key) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      }
+    }
+
+    function toggleApiKeyModal(show) {
+      const modal = document.getElementById('api-key-modal');
+      if (show) {
+        document.getElementById('gemini-api-key-input').value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function saveGeminiApiKey() {
+      const val = document.getElementById('gemini-api-key-input').value.trim();
+      localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+      updateApiStatusIndicator();
+      toggleApiKeyModal(false);
+      showToast('API Key Gemini berhasil disimpan!', 'success');
+    }
+
+    function loadFromStorage() {
+      try {
+        state.characters = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHARS)) || [];
+        state.locations = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCS)) || [];
+        state.storyboard = JSON.parse(localStorage.getItem(STORAGE_KEYS.STORYBOARD)) || [];
+      } catch (e) {
+        console.error('Gagal membaca localStorage:', e);
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEYS.CHARS, JSON.stringify(state.characters));
+      localStorage.setItem(STORAGE_KEYS.LOCS, JSON.stringify(state.locations));
+      // Simpan storyboard maksimal 12 frame terakhir agar tidak melebihi kuota localStorage
+      const trimmedBoard = state.storyboard.slice(0, 12);
+      try {
+        localStorage.setItem(STORAGE_KEYS.STORYBOARD, JSON.stringify(trimmedBoard));
+      } catch (e) {
+        console.warn('Kapasitas penyimpanan gambar penuh, menyimpan tanpa gambar lama.');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-950/95 border-red-500/50 text-red-200'
+        : type === 'info'
+        ? 'bg-violet-950/95 border-violet-500/50 text-violet-200'
+        : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200';
+      const icon = type === 'error' ? 'fa-circle-exclamation' : type === 'info' ? 'fa-circle-info' : 'fa-circle-check';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors}`;
+      toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Clipboard copy aman untuk iFrame
+    function copyRawText(text, label = 'Prompt') {
+      if (!text || !text.trim()) {
+        showToast('Tidak ada teks untuk disalin.', 'error');
+        return;
+      }
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} berhasil disalin ke clipboard!`, 'success');
+      } catch (err) {
+        showToast('Gagal menyalin teks.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyTextById(elementId) {
+      const el = document.getElementById(elementId);
+      if (el) copyRawText(el.value || el.innerText, 'Teks');
+    }
+
+    // =========================================================================
+    // 2. NAVIGASI TAB & MODE DNA
+    // =========================================================================
+    function switchTab(tabNumber) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-violet-600', 'text-white', 'shadow-md', 'shadow-violet-600/20');
+        b.classList.add('text-zinc-400', 'hover:text-white', 'hover:bg-studio-card');
+      });
+
+      document.getElementById(`tab-panel-${tabNumber}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tabNumber}`);
+      activeBtn.classList.remove('text-zinc-400', 'hover:text-white', 'hover:bg-studio-card');
+      activeBtn.classList.add('bg-violet-600', 'text-white', 'shadow-md', 'shadow-violet-600/20');
+    }
+
+    function switchDnaMode(mode) {
+      const charBtn = document.getElementById('dna-mode-char');
+      const locBtn = document.getElementById('dna-mode-loc');
+      const charForm = document.getElementById('dna-form-char');
+      const locForm = document.getElementById('dna-form-loc');
+
+      if (mode === 'char') {
+        charBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 text-white transition';
+        locBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition';
+        charForm.classList.remove('hidden');
+        locForm.classList.add('hidden');
+      } else {
+        locBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-amber-600 text-white transition';
+        charBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition';
+        locForm.classList.remove('hidden');
+        charForm.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 3. INTEGRASI GEMINI API (TEXT & IMAGE GENERATION)
+    // =========================================================================
+    async function callGeminiText(promptText, systemInstruction = '', expectJson = false) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        toggleApiKeyModal(true);
+        throw new Error('Silakan masukkan GEMINI_API Key terlebih dahulu.');
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+        generationConfig: {
+          temperature: 0.75,
+        }
+      };
+
+      if (systemInstruction) {
+        payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+      }
+      if (expectJson) {
+        payload.generationConfig.responseMimeType = 'application/json';
+      }
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `Error API (${response.status})`);
+      }
+
+      const data = await response.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!rawText) throw new Error('Respon kosong dari Gemini API.');
+      return expectJson ? JSON.parse(rawText) : rawText;
+    }
+
+    async function callGeminiImage916(imagePrompt) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        toggleApiKeyModal(true);
+        throw new Error('Silakan masukkan GEMINI_API Key terlebih dahulu.');
+      }
+
+      // Gunakan model image generation Gemini / Imagen
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const fullPrompt = `${imagePrompt}. Vertical 9:16 aspect ratio composition, cinematic Indonesian comedy skit photography, natural lighting, crisp details, no text, no watermarks, no speech bubbles.`;
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: fullPrompt }] }],
+          generationConfig: {
+            responseModalities: ['IMAGE']
+          }
+        })
+      });
+
+      if (!response.ok) {
+        // Fallback ke Imagen 3 endpoint jika gemini-2.5-flash-image tidak tersedia pada key user
+        const imagenEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(apiKey)}`;
+        const imgRes = await fetch(imagenEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            instances: [{ prompt: fullPrompt }],
+            parameters: { sampleCount: 1, aspectRatio: '9:16' }
+          })
+        });
+
+        if (!imgRes.ok) {
+          const errObj = await imgRes.json().catch(() => ({}));
+          throw new Error(errObj.error?.message || 'Gagal merender gambar visual.');
+        }
+
+        const imgData = await imgRes.json();
+        const b64 = imgData.predictions?.[0]?.bytesBase64Encoded;
+        if (!b64) throw new Error('Data gambar tidak ditemukan pada respons.');
+        return `data:image/png;base64,${b64}`;
+      }
+
+      const data = await response.json();
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const inlineImg = parts.find(p => p.inlineData && p.inlineData.data);
+      if (!inlineImg) {
+        throw new Error('Model tidak mengembalikan data gambar. Pastikan API Key mendukung image generation.');
+      }
+      const mime = inlineImg.inlineData.mimeType || 'image/png';
+      return `data:${mime};base64,${inlineImg.inlineData.data}`;
+    }
+
+    // =========================================================================
+    // 4. LOGIKA TAB 1: CHARACTER & ENVIRONMENT DNA
+    // =========================================================================
+    async function enrichCharacterDNA() {
+      const name = document.getElementById('char-name').value.trim();
+      const code = document.getElementById('char-code').value.trim() || 'CHAR-01';
+      const physical = document.getElementById('char-physical').value.trim();
+      const outfit = document.getElementById('char-outfit').value.trim();
+      const expression = document.getElementById('char-expression').value.trim();
+      const rules = document.getElementById('char-rules').value.trim();
+
+      if (!name || !physical) {
+        showToast('Isi minimal Nama Karakter dan Ciri Fisik terlebih dahulu.', 'error');
+        return;
+      }
+
+      const loading = document.getElementById('char-loading');
+      const outputArea = document.getElementById('char-output-area');
+      const btn = document.getElementById('btn-enrich-char');
+
+      loading.classList.remove('hidden');
+      outputArea.classList.add('opacity-40');
+      btn.disabled = true;
+
+      try {
+        const prompt = `Ubah data karakter komedi Indonesia berikut menjadi Master Character DNA Sheet profesional:
+- Nama: ${name} (${code})
+- Usia & Fisik: ${physical}
+- Pakaian Tetap: ${outfit}
+- Gaya Ekspresi Komedi: ${expression}
+- Aturan Konsistensi: ${rules}
+
+Berikan output JSON dengan 2 key:
+1. "masterPromptEn": Prompt bahasa Inggris yang sangat detail dan terstruktur untuk Nano Banana Pro / Google Flow character reference sheet (multi-view turnaround: front, 3/4 view, side profile, plus 3 expressive comedy facial close-ups, consistent lighting, neutral studio background, photorealistic, strict identity & outfit lock, NO text, NO labels, NO watermarks).
+2. "summaryId": Ringkasan padat dalam Bahasa Indonesia tentang ciri khas karakter ini agar mudah dibaca kreator.`;
+
+        const result = await callGeminiText(prompt, 'Anda adalah Prompt Engineer & Character Designer senior untuk produksi video AI komedi vertikal.', true);
+        document.getElementById('char-master-prompt').value = result.masterPromptEn || '';
+        document.getElementById('char-summary-id').innerText = result.summaryId || '';
+        showToast('Master Character DNA berhasil diperkaya!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        loading.classList.add('hidden');
+        outputArea.classList.remove('opacity-40');
+        btn.disabled = false;
+      }
+    }
+
+    function saveCharacterDNA() {
+      const name = document.getElementById('char-name').value.trim();
+      const code = document.getElementById('char-code').value.trim().toUpperCase() || `CHAR-0${state.characters.length + 1}`;
+      const physical = document.getElementById('char-physical').value.trim();
+      const outfit = document.getElementById('char-outfit').value.trim();
+      const expression = document.getElementById('char-expression').value.trim();
+      const rules = document.getElementById('char-rules').value.trim();
+      let masterPrompt = document.getElementById('char-master-prompt').value.trim();
+      const summaryId = document.getElementById('char-summary-id').innerText.trim();
+
+      if (!name || !physical) {
+        showToast('Nama dan ciri fisik wajib diisi sebelum menyimpan.', 'error');
+        return;
+      }
+
+      if (!masterPrompt) {
+        masterPrompt = `Character reference sheet of ${name} (${code}), Indonesian character, ${physical}, wearing ${outfit}, comedic expression ${expression}, photorealistic, consistent identity lock, no text.`;
+      }
+
+      const existingIdx = state.characters.findIndex(c => c.code === code);
+      const charObj = { id: Date.now(), name, code, physical, outfit, expression, rules, masterPrompt, summaryId };
+
+      if (existingIdx >= 0) {
+        state.characters[existingIdx] = charObj;
+        showToast(`DNA Karakter ${code} (${name}) diperbarui!`, 'success');
+      } else {
+        state.characters.unshift(charObj);
+        showToast(`DNA Karakter ${code} (${name}) disimpan!`, 'success');
+      }
+
+      saveToStorage();
+      renderAllLists();
+    }
+
+    async function enrichEnvironmentDNA() {
+      const name = document.getElementById('loc-name').value.trim();
+      const code = document.getElementById('loc-code').value.trim() || 'LOC-01';
+      const desc = document.getElementById('loc-desc').value.trim();
+      const lighting = document.getElementById('loc-lighting').value.trim();
+
+      if (!name || !desc) {
+        showToast('Isi Nama Lokasi dan Deskripsi Latar terlebih dahulu.', 'error');
+        return;
+      }
+
+      const loading = document.getElementById('loc-loading');
+      const outputArea = document.getElementById('loc-output-area');
+      const btn = document.getElementById('btn-enrich-loc');
+
+      loading.classList.remove('hidden');
+      outputArea.classList.add('opacity-40');
+      btn.disabled = true;
+
+      try {
+        const prompt = `Ubah data lokasi syuting komedi Indonesia berikut menjadi Master Environment DNA Sheet:
+- Nama Lokasi: ${name} (${code})
+- Deskripsi Latar & Properti: ${desc}
+- Pencahayaan & Suasana: ${lighting}
+
+Berikan output JSON dengan 2 key:
+1. "masterPromptEn": Prompt bahasa Inggris yang sangat detail untuk environment reference sheet 9:16 vertical (empty set without any people, authentic Indonesian architectural details, fixed props placement, consistent lighting, cinematic depth of field, photorealistic, NO people, NO text).
+2. "summaryId": Ringkasan suasana dan properti kunci dalam Bahasa Indonesia.`;
+
+        const result = await callGeminiText(prompt, 'Anda adalah Production Designer untuk set komedi situasi Indonesia.', true);
+        document.getElementById('loc-master-prompt').value = result.masterPromptEn || '';
+        document.getElementById('loc-summary-id').innerText = result.summaryId || '';
+        showToast('Master Environment DNA berhasil diperkaya!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        loading.classList.add('hidden');
+        outputArea.classList.remove('opacity-40');
+        btn.disabled = false;
+      }
+    }
+
+    function saveEnvironmentDNA() {
+      const name = document.getElementById('loc-name').value.trim();
+      const code = document.getElementById('loc-code').value.trim().toUpperCase() || `LOC-0${state.locations.length + 1}`;
+      const desc = document.getElementById('loc-desc').value.trim();
+      const lighting = document.getElementById('loc-lighting').value.trim();
+      let masterPrompt = document.getElementById('loc-master-prompt').value.trim();
+      const summaryId = document.getElementById('loc-summary-id').innerText.trim();
+
+      if (!name || !desc) {
+        showToast('Nama lokasi dan deskripsi wajib diisi.', 'error');
+        return;
+      }
+
+      if (!masterPrompt) {
+        masterPrompt = `Empty set environment reference of ${name} (${code}), Indonesian setting, ${desc}, ${lighting}, 9:16 vertical framing, photorealistic, no people, no text.`;
+      }
+
+      const existingIdx = state.locations.findIndex(l => l.code === code);
+      const locObj = { id: Date.now(), name, code, desc, lighting, masterPrompt, summaryId };
+
+      if (existingIdx >= 0) {
+        state.locations[existingIdx] = locObj;
+        showToast(`DNA Lokasi ${code} (${name}) diperbarui!`, 'success');
+      } else {
+        state.locations.unshift(locObj);
+        showToast(`DNA Lokasi ${code} (${name}) disimpan!`, 'success');
+      }
+
+      saveToStorage();
+      renderAllLists();
+    }
+
+    function resetCharForm() {
+      document.getElementById('char-name').value = '';
+      document.getElementById('char-code').value = `CHAR-0${state.characters.length + 1}`;
+      document.getElementById('char-physical').value = '';
+      document.getElementById('char-outfit').value = '';
+      document.getElementById('char-expression').value = '';
+      document.getElementById('char-master-prompt').value = '';
+      document.getElementById('char-summary-id').innerText = 'Belum ada ringkasan AI.';
+    }
+
+    function resetLocForm() {
+      document.getElementById('loc-name').value = '';
+      document.getElementById('loc-code').value = `LOC-0${state.locations.length + 1}`;
+      document.getElementById('loc-desc').value = '';
+      document.getElementById('loc-lighting').value = '';
+      document.getElementById('loc-master-prompt').value = '';
+      document.getElementById('loc-summary-id').innerText = 'Belum ada ringkasan lokasi.';
+    }
+
+    // =========================================================================
+    // 5. PRESET CONTOH (ENZO & YUNA - TERAS RUMAH)
+    // =========================================================================
+    function loadPresetEnzoYuna(silent = false) {
+      const presetChars = [
+        {
+          id: 101,
+          name: 'Bang Enzo',
+          code: 'CHAR-01',
+          physical: 'Pria Indonesia usia 31 tahun, rambut hitam cepak agak berantakan di bagian poni, alis tebal ekspresif, kumis tipis rapi, kulit sawo matang.',
+          outfit: 'Kaos oblong katun warna abu-abu tua agak pudar, sarung kotak-kotak biru dongker dilipat rapi di pinggang, jam tangan digital karet hitam.',
+          expression: 'Deadpan pasrah saat terpojok, mata melotot panik saat ketahuan belanja, senyum cengengesan.',
+          rules: 'Wajah, rambut cepak berponi, dan kaos abu-abu + sarung biru dongker harus 100% konsisten di setiap frame.',
+          masterPrompt: 'Character DNA sheet of CHAR-01 Bang Enzo, 31-year-old Indonesian man, slightly messy short black hair with front fringe, thick expressive eyebrows, neat thin mustache, warm tan skin. Wearing a faded dark charcoal grey cotton t-shirt, navy blue plaid sarong folded at the waist, black digital sport watch. Multi-view reference (front, 3/4, side) and comedic facial expressions (deadpan panic, wide-eyed shock, awkward grin), photorealistic, studio lighting, strict identity lock, no text, no watermarks.',
+          summaryId: 'Bang Enzo (CHAR-01): Pria Indonesia 31 tahun dengan kaos abu-abu pudar & sarung biru dongker. Spesialis ekspresi panik deadpan.'
+        },
+        {
+          id: 102,
+          name: 'Yuna',
+          code: 'CHAR-02',
+          physical: 'Wanita Indonesia usia 28 tahun, rambut hitam sebahu dijepit cepol santai di belakang dengan beberapa helai poni tipis, wajah manis tapi tatapan tajam mengintimidasi.',
+          outfit: 'Daster rumahan motif bunga pastel warna kuning lembut dengan lengan pendek, memegang buku catatan kecil dan pulpen.',
+          expression: 'Senyum manis mematikan ala detektif, tatapan mata menyipit curiga, gestur tangan menghitung cepat.',
+          rules: 'Wajah, rambut cepol santai, dan daster kuning motif bunga pastel harus konsisten di semua adegan.',
+          masterPrompt: 'Character DNA sheet of CHAR-02 Yuna, 28-year-old Indonesian woman, shoulder-length black hair tied in a casual messy claw-clip bun with wispy bangs, sharp intimidating detective gaze paired with a sweet smile. Wearing a soft pastel yellow floral Indonesian house dress (daster), holding a small pocket notebook and pen. Multi-view turnaround and comedic expressions (suspicious squinting eyes, sweet terrifying smile), photorealistic, strict identity lock, no text.',
+          summaryId: 'Yuna (CHAR-02): Istri cerdas usia 28 tahun berdaster kuning motif bunga. Tatapan detektif audit keuangan rumah tangga.'
+        }
+      ];
+
+      const presetLoc = {
+        id: 201,
+        name: 'Teras Rumah Subsidi',
+        code: 'LOC-01',
+        desc: 'Teras rumah minimalis Indonesia dengan dinding cat krem, dua kursi plastik hijau, meja kayu kecil berisi gelas kopi hitam setengah habis dan toples kerupuk putih tutup merah, motor matic hitam terparkir di samping.',
+        lighting: 'Cahaya pagi matahari tropis yang cerah dan hangat, bayangan lembut alami, nuansa komedi situasi rumahan.',
+        masterPrompt: 'Environment DNA reference LOC-01, authentic Indonesian minimalist house porch (teras rumah), cream-painted concrete wall, two green plastic chairs, small wooden coffee table with a half-empty glass of black kopi tubruk and a plastic jar of white crackers with red lid, a black scooter parked on the side, potted tropical plants. Bright warm morning tropical sunlight, soft natural shadows, 9:16 vertical composition, empty set without people, photorealistic, no text.',
+        summaryId: 'Teras Rumah (LOC-01): Kursi plastik hijau, meja kopi & toples kerupuk ikonik dengan motor terparkir di latar.'
+      };
+
+      // Merge tanpa duplikat kode
+      presetChars.forEach(pc => {
+        const idx = state.characters.findIndex(c => c.code === pc.code);
+        if (idx >= 0) state.characters[idx] = pc;
+        else state.characters.push(pc);
+      });
+
+      const locIdx = state.locations.findIndex(l => l.code === presetLoc.code);
+      if (locIdx >= 0) state.locations[locIdx] = presetLoc;
+      else state.locations.push(presetLoc);
+
+      // Isi form Tab 1 dengan Bang Enzo & Teras Rumah sebagai preview langsung
+      document.getElementById('char-name').value = presetChars[0].name;
+      document.getElementById('char-code').value = presetChars[0].code;
+      document.getElementById('char-physical').value = presetChars[0].physical;
+      document.getElementById('char-outfit').value = presetChars[0].outfit;
+      document.getElementById('char-expression').value = presetChars[0].expression;
+      document.getElementById('char-master-prompt').value = presetChars[0].masterPrompt;
+      document.getElementById('char-summary-id').innerText = presetChars[0].summaryId;
+
+      document.getElementById('loc-name').value = presetLoc.name;
+      document.getElementById('loc-code').value = presetLoc.code;
+      document.getElementById('loc-desc').value = presetLoc.desc;
+      document.getElementById('loc-lighting').value = presetLoc.lighting;
+      document.getElementById('loc-master-prompt').value = presetLoc.masterPrompt;
+      document.getElementById('loc-summary-id').innerText = presetLoc.summaryId;
+
+      // Isi contoh premis di Tab 2 jika masih kosong
+      if (!document.getElementById('skit-premise').value.trim()) {
+        document.getElementById('skit-premise').value = 'Bang Enzo menyembunyikan struk belanja velg motor di bawah toples kerupuk, lalu Yuna datang membawa kalkulator dan membongkar selisih uang belanja Rp 450.000 dengan logika detektif super cepat.';
+      }
+
+      saveToStorage();
+      renderAllLists();
+      if (!silent) {
+        showToast('Preset Enzo (CHAR-01), Yuna (CHAR-02) & Teras Rumah (LOC-01) dimuat!', 'success');
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDER DAFTAR DNA DI SEMUA TAB
+    // =========================================================================
+    function renderAllLists() {
+      // Badge counts
+      document.getElementById('char-count-badge').innerText = state.characters.length;
+      document.getElementById('loc-count-badge').innerText = state.locations.length;
+
+      // Mini list Tab 1
+      const miniChar = document.getElementById('mini-char-list');
+      miniChar.innerHTML = state.characters.map(c => `
+        <button onclick="loadCharToForm('${c.code}')" class="px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-violet-600/20 border border-studio-border text-xs text-zinc-200 flex items-center gap-1.5 transition">
+          <span class="font-mono text-amber-300 font-bold">${c.code}</span>
+          <span>${c.name}</span>
+        </button>
+      `).join('') || '<span class="text-xs text-zinc-500">Belum ada karakter tersimpan.</span>';
+
+      const miniLoc = document.getElementById('mini-loc-list');
+      miniLoc.innerHTML = state.locations.map(l => `
+        <button onclick="loadLocToForm('${l.code}')" class="px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-amber-600/20 border border-studio-border text-xs text-zinc-200 flex items-center gap-1.5 transition">
+          <span class="font-mono text-amber-300 font-bold">${l.code}</span>
+          <span>${l.name}</span>
+        </button>
+      `).join('') || '<span class="text-xs text-zinc-500">Belum ada lokasi tersimpan.</span>';
+
+      // Selector Tab 2 (Checkbox Characters & Select Location)
+      const skitCharSel = document.getElementById('skit-char-selector');
+      skitCharSel.innerHTML = state.characters.map((c, idx) => `
+        <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-studio-card cursor-pointer transition">
+          <input type="checkbox" name="skit-char-check" value="${c.code}" ${idx < 2 ? 'checked' : ''} class="mt-0.5 rounded text-violet-600 bg-studio-panel border-studio-border focus:ring-violet-500" />
+          <div class="text-xs">
+            <div class="font-bold text-white"><span class="font-mono text-amber-300">${c.code}</span> — ${c.name}</div>
+            <div class="text-zinc-400 line-clamp-1">${c.outfit || c.physical}</div>
+          </div>
+        </label>
+      `).join('') || '<p class="text-xs text-zinc-500 p-2">Belum ada Character DNA. Buat dulu di Tab 1.</p>';
+
+      const skitLocSel = document.getElementById('skit-loc-selector');
+      skitLocSel.innerHTML = state.locations.map(l => `
+        <option value="${l.code}">${l.code} — ${l.name}</option>
+      `).join('') || '<option value="">-- Belum ada Lokasi DNA --</option>';
+
+      // Vault Tab 4
+      renderVaultLists();
+      // Storyboard Tab 3
+      renderStoryboardGallery();
+    }
+
+    function loadCharToForm(code) {
+      const c = state.characters.find(item => item.code === code);
+      if (!c) return;
+      switchDnaMode('char');
+      document.getElementById('char-name').value = c.name;
+      document.getElementById('char-code').value = c.code;
+      document.getElementById('char-physical').value = c.physical;
+      document.getElementById('char-outfit').value = c.outfit;
+      document.getElementById('char-expression').value = c.expression || '';
+      document.getElementById('char-rules').value = c.rules || '';
+      document.getElementById('char-master-prompt').value = c.masterPrompt;
+      document.getElementById('char-summary-id').innerText = c.summaryId || '';
+      showToast(`Memuat ${c.name} ke editor.`, 'info');
+    }
+
+    function loadLocToForm(code) {
+      const l = state.locations.find(item => item.code === code);
+      if (!l) return;
+      switchDnaMode('loc');
+      document.getElementById('loc-name').value = l.name;
+      document.getElementById('loc-code').value = l.code;
+      document.getElementById('loc-desc').value = l.desc;
+      document.getElementById('loc-lighting').value = l.lighting || '';
+      document.getElementById('loc-master-prompt').value = l.masterPrompt;
+      document.getElementById('loc-summary-id').innerText = l.summaryId || '';
+      showToast(`Memuat ${l.name} ke editor.`, 'info');
+    }
+
+    function deleteDnaItem(type, code) {
+      if (type === 'char') {
+        state.characters = state.characters.filter(c => c.code !== code);
+      } else {
+        state.locations = state.locations.filter(l => l.code !== code);
+      }
+      saveToStorage();
+      renderAllLists();
+      showToast(`${code} dihapus dari penyimpanan.`, 'info');
+    }
+
+    function renderVaultLists() {
+      const vChar = document.getElementById('vault-char-list');
+      vChar.innerHTML = state.characters.map(c => `
+        <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 mr-1.5">${c.code}</span>
+              <span class="font-bold text-sm text-white">${c.name}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="copyRawText(\`${escapeBacktick(c.masterPrompt)}\`, 'Master Prompt ${c.code}')" class="text-xs px-2.5 py-1 rounded-lg bg-studio-card hover:bg-zinc-700 text-zinc-200"><i class="fa-regular fa-copy"></i></button>
+              <button onclick="loadCharToForm('${c.code}'); switchTab(1);" class="text-xs px-2.5 py-1 rounded-lg bg-studio-card hover:bg-zinc-700 text-amber-300"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteDnaItem('char', '${c.code}')" class="text-xs px-2.5 py-1 rounded-lg bg-studio-card hover:bg-red-900/50 text-red-400"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <p class="text-xs text-zinc-400">${c.summaryId || c.physical}</p>
+        </div>
+      `).join('') || '<p class="text-xs text-zinc-500">Belum ada Character DNA.</p>';
+
+      const vLoc = document.getElementById('vault-loc-list');
+      vLoc.innerHTML = state.locations.map(l => `
+        <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 mr-1.5">${l.code}</span>
+              <span class="font-bold text-sm text-white">${l.name}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="copyRawText(\`${escapeBacktick(l.masterPrompt)}\`, 'Master Prompt ${l.code}')" class="text-xs px-2.5 py-1 rounded-lg bg-studio-card hover:bg-zinc-700 text-zinc-200"><i class="fa-regular fa-copy"></i></button>
+              <button onclick="loadLocToForm('${l.code}'); switchTab(1);" class="text-xs px-2.5 py-1 rounded-lg bg-studio-card hover:bg-zinc-700 text-amber-300"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteDnaItem('loc', '${l.code}')" class="text-xs px-2.5 py-1 rounded-lg bg-studio-card hover:bg-red-900/50 text-red-400"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <p class="text-xs text-zinc-400">${l.summaryId || l.desc}</p>
+        </div>
+      `).join('') || '<p class="text-xs text-zinc-500">Belum ada Environment DNA.</p>';
+    }
+
+    function escapeBacktick(str) {
+      return (str || '').replace(/`/g, '\\`').replace(/\$/g, '\\$');
+    }
+
+    // =========================================================================
+    // 7. LOGIKA TAB 2: GENERATOR SKIT & KEYFRAME PROMPT
+    // =========================================================================
+    async function generateSkitProduction() {
+      const checkedBoxes = Array.from(document.querySelectorAll('input[name="skit-char-check"]:checked')).map(el => el.value);
+      const selectedChars = state.characters.filter(c => checkedBoxes.includes(c.code));
+      const locCode = document.getElementById('skit-loc-selector').value;
+      const selectedLoc = state.locations.find(l => l.code === locCode);
+      const premise = document.getElementById('skit-premise').value.trim();
+      const style = document.getElementById('skit-style').value;
+      const frameCount = parseInt(document.getElementById('skit-frames-count').value, 10);
+
+      if (selectedChars.length === 0) {
+        showToast('Pilih minimal 1 Karakter DNA terlebih dahulu.', 'error');
+        return;
+      }
+      if (!premise) {
+        showToast('Tulis premis atau ide cerita lucu terlebih dahulu.', 'error');
+        return;
+      }
+
+      const loading = document.getElementById('skit-loading');
+      const container = document.getElementById('skit-results-container');
+      const btn = document.getElementById('btn-generate-skit');
+
+      loading.classList.remove('hidden');
+      container.innerHTML = '';
+      btn.disabled = true;
+
+      try {
+        const charContext = selectedChars.map(c =>
+          `[${c.code} - ${c.name}]: Physical: ${c.physical} | Outfit: ${c.outfit} | Master DNA: ${c.masterPrompt}`
+        ).join('\n');
+
+        const locContext = selectedLoc
+          ? `[${selectedLoc.code} - ${selectedLoc.name}]: ${selectedLoc.desc} | Lighting: ${selectedLoc.lighting} | Master DNA: ${selectedLoc.masterPrompt}`
+          : 'Indonesian residential setting, natural daylight.';
+
+        const structureDesc = frameCount === 3
+          ? '3 adegan berurutan: Frame A (Setup), Frame B (Eskalasi), Frame C (Punchline)'
+          : '4 adegan berurutan: Frame A (Setup), Frame B (Eskalasi), Frame C (Klimaks), Frame D (Punchline)';
+
+        const prompt = `Buat rencana produksi video komedi pendek vertikal 9:16 untuk kreator Indonesia.
+PREMIS CERITA: "${premise}"
+GAYA KOMEDI: ${style}
+STRUKTUR ADEGAN: ${structureDesc}
+
+CHARACTER DNA YANG WAJIB DISUNTIKKAN KONSISTEN DI SETIAP FRAME:
+${charContext}
+
+ENVIRONMENT DNA YANG WAJIB KONSISTEN:
+${locContext}
+
+Kembalikan JSON valid dengan format:
+{
+  "title": "Judul Skit Lucu",
+  "scenes": [
+    {
+      "frameLabel": "Frame A - Setup",
+      "shotType": "Medium Two-Shot / Close-up Reaction",
+      "dialogId": "Naskah dialog pendek Bahasa Indonesia yang natural, renyah, dan lucu lengkap dengan nama pembicara",
+      "imagePromptEn": "Prompt bahasa Inggris 9:16 vertical sangat detail yang secara eksplisit menyuntikkan ciri fisik & pakaian tetap dari Character DNA serta properti Environment DNA di atas, menjaga kontinuitas posisi karakter dari frame sebelumnya, ekspresi komedi spesifik, photorealistic, no text, no watermarks.",
+      "videoMotionEn": "Prompt bahasa Inggris untuk Google Flow / Veo / Omni 1.1 Flash: jelaskan gerakan kamera (misal subtle handheld push-in), gerakan bibir lip-sync saat berbicara, perubahan ekspresi wajah mikro, dan gestur tubuh komedi dalam durasi 5 detik."
+    }
+  ]
+}`;
+
+        const data = await callGeminiText(prompt, 'Anda adalah Sutradara & Prompt Engineer Komedi TikTok/Reels 9:16. Anda selalu menjaga kontinuitas visual karakter dan latar dari frame A sampai akhir.', true);
+        state.generatedScenes = data.scenes || [];
+        renderSkitResults(data.title || 'Skit Komedi 9:16', state.generatedScenes);
+        populateVisualScenePicker(state.generatedScenes);
+        document.getElementById('btn-copy-all-skit').classList.remove('hidden');
+        showToast(`Berhasil membuat ${state.generatedScenes.length} Keyframe Produksi!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        loading.classList.add('hidden');
+        btn.disabled = false;
+      }
+    }
+
+    function renderSkitResults(title, scenes) {
+      const container = document.getElementById('skit-results-container');
+      if (!scenes.length) return;
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-extrabold text-base sm:text-lg text-amber-300"><i class="fa-solid fa-film mr-2"></i>${title}</h3>
+          <span class="text-xs text-zinc-400">${scenes.length} Keyframe Siap Produksi</span>
+        </div>
+      ` + scenes.map((sc, idx) => `
+        <div class="bg-studio-panel p-5 rounded-2xl border border-studio-border space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-studio-border pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-lg bg-violet-600 text-white font-bold text-xs">${sc.frameLabel}</span>
+              <span class="text-xs font-mono text-zinc-400">${sc.shotType || '9:16 Vertical'}</span>
+            </div>
+            <button onclick="sendSceneToVisualStudio(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-md shadow-emerald-600/20">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Kirim ke Preview Visual</span>
+            </button>
+          </div>
+
+          <!-- Bagian A: Naskah Dialog Indonesia -->
+          <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300"><i class="fa-solid fa-comments mr-1.5"></i>Naskah Dialog (Indonesia)</span>
+              <button onclick="copyRawText(\`${escapeBacktick(sc.dialogId)}\`, 'Dialog ${sc.frameLabel}')" class="text-xs text-amber-200 hover:text-white"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+            </div>
+            <p class="text-sm text-white font-medium leading-relaxed">${sc.dialogId}</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Bagian B: Image Keyframe Prompt (9:16) -->
+            <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"><i class="fa-solid fa-image mr-1.5"></i>Image Keyframe Prompt (9:16)</span>
+                <button onclick="copyRawText(\`${escapeBacktick(sc.imagePromptEn)}\`, 'Image Prompt ${sc.frameLabel}')" class="text-xs px-2.5 py-1 rounded bg-studio-card hover:bg-zinc-700 text-zinc-200"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+              </div>
+              <p class="font-mono text-xs text-emerald-200/90 leading-relaxed select-all">${sc.imagePromptEn}</p>
+            </div>
+
+            <!-- Bagian C: Video Motion & Lip-Sync Prompt -->
+            <div class="p-3.5 rounded-xl bg-studio-bg border border-studio-border space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-violet-400"><i class="fa-solid fa-video mr-1.5"></i>Video Motion & Lip-Sync Prompt</span>
+                <button onclick="copyRawText(\`${escapeBacktick(sc.videoMotionEn)}\`, 'Video Motion ${sc.frameLabel}')" class="text-xs px-2.5 py-1 rounded bg-studio-card hover:bg-zinc-700 text-zinc-200"><i class="fa-regular fa-copy mr-1"></i>Salin</button>
+              </div>
+              <p class="font-mono text-xs text-violet-200/90 leading-relaxed select-all">${sc.videoMotionEn}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyAllSkitPrompts() {
+      if (!state.generatedScenes.length) return;
+      const compiled = state.generatedScenes.map(sc =>
+        `=== ${sc.frameLabel} (${sc.shotType}) ===\n[DIALOG ID]: ${sc.dialogId}\n[IMAGE KEYFRAME 9:16]: ${sc.imagePromptEn}\n[VIDEO MOTION & LIP-SYNC]: ${sc.videoMotionEn}`
+      ).join('\n\n');
+      copyRawText(compiled, 'Seluruh Paket Skit & Keyframe');
+    }
+
+    function populateVisualScenePicker(scenes) {
+      const picker = document.getElementById('visual-scene-picker');
+      picker.innerHTML = '<option value="">-- Pilih adegan hasil Tab 2 atau tulis manual --</option>' +
+        scenes.map((sc, i) => `<option value="${i}">${sc.frameLabel}: ${sc.dialogId.substring(0, 45)}...</option>`).join('');
+    }
+
+    function sendSceneToVisualStudio(sceneIndex) {
+      const sc = state.generatedScenes[sceneIndex];
+      if (!sc) return;
+      document.getElementById('visual-scene-picker').value = sceneIndex;
+      document.getElementById('visual-frame-label').value = sc.frameLabel;
+      document.getElementById('visual-dialog-text').value = sc.dialogId;
+      document.getElementById('visual-prompt-input').value = sc.imagePromptEn;
+      switchTab(3);
+      showToast(`${sc.frameLabel} dimuat ke Studio Visual! Klik Generate Preview.`, 'info');
+    }
+
+    function selectSceneForVisual(val) {
+      if (val === '') return;
+      const sc = state.generatedScenes[parseInt(val, 10)];
+      if (!sc) return;
+      document.getElementById('visual-frame-label').value = sc.frameLabel;
+      document.getElementById('visual-dialog-text').value = sc.dialogId;
+      document.getElementById('visual-prompt-input').value = sc.imagePromptEn;
+    }
+
+    // =========================================================================
+    // 8. LOGIKA TAB 3: STUDIO VISUAL 9:16 & PAKET RILIS
+    // =========================================================================
+    async function generateVisual916() {
+      const prompt = document.getElementById('visual-prompt-input').value.trim();
+      const frameLabel = document.getElementById('visual-frame-label').value.trim() || 'Frame 9:16';
+      const dialogText = document.getElementById('visual-dialog-text').value.trim();
+
+      if (!prompt) {
+        showToast('Masukkan Image Keyframe Prompt terlebih dahulu.', 'error');
+        return;
+      }
+
+      const loading = document.getElementById('visual-loading');
+      const btn = document.getElementById('btn-render-visual');
+
+      loading.classList.remove('hidden');
+      btn.disabled = true;
+
+      try {
+        const imageDataUrl = await callGeminiImage916(prompt);
+        const item = {
+          id: Date.now(),
+          frameLabel,
+          dialogText,
+          prompt,
+          imageUrl: imageDataUrl
+        };
+        state.storyboard.unshift(item);
+        saveToStorage();
+        renderStoryboardGallery();
+        showToast(`Visual ${frameLabel} (9:16) berhasil dirender!`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        loading.classList.add('hidden');
+        btn.disabled = false;
+      }
+    }
+
+    function renderStoryboardGallery() {
+      const gallery = document.getElementById('storyboard-gallery');
+      if (!state.storyboard.length) {
+        gallery.innerHTML = `
+          <div class="col-span-full py-12 text-center border-2 border-dashed border-studio-border rounded-2xl space-y-2">
+            <i class="fa-solid fa-mobile-screen-button text-3xl text-zinc-600"></i>
+            <p class="text-xs text-zinc-400">Belum ada preview visual 9:16. Kirim adegan dari Tab 2 lalu klik <b>Generate Preview Visual 9:16</b>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      gallery.innerHTML = state.storyboard.map(item => `
+        <div class="bg-studio-bg rounded-2xl border border-studio-border overflow-hidden flex flex-col justify-between group">
+          <div class="relative aspect-9-16 w-full bg-zinc-900 overflow-hidden">
+            <img src="${item.imageUrl}" alt="${item.frameLabel}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/540x960/18181f/a78bfa?text=Preview+9:16'" />
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md text-[11px] font-bold text-amber-300 border border-white/10">
+              ${item.frameLabel}
+            </span>
+            <a href="${item.imageUrl}" download="${item.frameLabel.replace(/\s+/g, '_')}_9x16.png" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-lg bg-black/75 hover:bg-emerald-600 text-white flex items-center justify-center transition" title="Unduh Gambar 9:16">
+              <i class="fa-solid fa-download text-xs"></i>
+            </a>
+          </div>
+          <div class="p-3 space-y-2">
+            <p class="text-xs text-zinc-200 font-medium leading-snug line-clamp-3">${item.dialogText || 'Tanpa teks dialog'}</p>
+            <div class="flex items-center justify-between pt-1 border-t border-studio-border/60">
+              <button onclick="copyRawText(\`${escapeBacktick(item.prompt)}\`, 'Prompt ${item.frameLabel}')" class="text-[11px] text-zinc-400 hover:text-white"><i class="fa-regular fa-copy mr-1"></i>Copy Prompt</button>
+              <button onclick="removeStoryboardItem(${item.id})" class="text-[11px] text-zinc-500 hover:text-red-400"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function removeStoryboardItem(id) {
+      state.storyboard = state.storyboard.filter(i => i.id !== id);
+      saveToStorage();
+      renderStoryboardGallery();
+    }
+
+    function clearStoryboardGallery() {
+      state.storyboard = [];
+      saveToStorage();
+      renderStoryboardGallery();
+      showToast('Galeri storyboard dibersihkan.', 'info');
+    }
+
+    async function generateReleasePackage() {
+      const premise = document.getElementById('skit-premise').value.trim();
+      const dialogs = state.generatedScenes.map(s => `${s.frameLabel}: ${s.dialogId}`).join(' | ');
+      const contextText = dialogs || premise || document.getElementById('visual-dialog-text').value.trim();
+
+      if (!contextText) {
+        showToast('Buat skit di Tab 2 atau isi dialog terlebih dahulu.', 'error');
+        return;
+      }
+
+      const loading = document.getElementById('release-loading');
+      const output = document.getElementById('release-output');
+      const btn = document.getElementById('btn-release-pkg');
+
+      loading.classList.remove('hidden');
+      btn.disabled = true;
+
+      try {
+        const prompt = `Berdasarkan konten sketsa komedi Indonesia berikut:
+"${contextText}"
+
+Buatkan paket siap rilis untuk TikTok & Instagram Reels dalam JSON:
+{
+  "captionAndHook": "Tulis 3 opsi Hook teks layar 3 detik pertama yang memancing penasaran, diikuti Caption lucu singkat khas kreator Indonesia, dan 8 hashtag relevan (campuran FYP & niche komedi).",
+  "sunoMusicPrompt": "Prompt bahasa Inggris untuk Suno AI untuk membuat musik latar komedi instrumental (misal pizzicato strings, quirky acoustic bass, playful Indonesian sitcom comedy underscore, upbeat mischievous tempo, no vocals)."
+}`;
+
+        const res = await callGeminiText(prompt, 'Anda adalah Social Media Strategist & Audio Director untuk konten komedi viral Indonesia.', true);
+        document.getElementById('release-caption-text').value = res.captionAndHook || '';
+        document.getElementById('release-suno-text').value = res.sunoMusicPrompt || '';
+        output.classList.remove('hidden');
+        showToast('Paket Hook, Caption & Musik Suno siap!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        loading.classList.add('hidden');
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 9. EKSPOR BACKUP JSON
+    // =========================================================================
+    function exportBackupJSON() {
+      const exportData = {
+        exportedAt: new Date().toISOString(),
+        characters: state.characters,
+        locations: state.locations
+      };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Komedi_Studio_DNA_Backup_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File backup DNA JSON berhasil diunduh!', 'success');
+    }
+  </script>
+</body>
+</html>
